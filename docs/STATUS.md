@@ -1,18 +1,18 @@
 # SIGPRO — Estado de la construcción
 
-Última actualización: 2026-12-07 (app de escritorio, fase 5; en `main` local, sin subir). Antes, 2026-11-20 (rama `feat/user-stories`, fusionada en `main` el 2026-11-20 por fast-forward (sin PR; publicadas como 421 issues el 2026-11-21): herramientas de las historias de usuario, piloto `EP-LOGIN` versión 2 ejecutado en local, las 37 épicas posteriores al piloto ejecutadas en local con una segunda revisión independiente de sus manejadores (la ejecución es fila a fila; 5 historias de 5 épicas conservan `verificacion: codigo`: 4 porque alguna de sus filas depende de una decisión de producto abierta y 1 por una fila sin oráculo; EP-PROVEEDORES está pendiente de repetir sus tres superficies; ver la sección siguiente). Estado de `main` antes de esa fusión: `fe5c075`, que solo actualiza este archivo sobre `a404214` (`a404214`: auditoría, rediseño «Ciruela» fases 1–5, móvil espejo funcional con builds para emuladores y **«Locators responsive»**, todo subido; CI en verde en `a404214`, run 43326921254) · **Las 4 fases están construidas y desplegadas en Render** (el despliegue de `a404214` está comprobado: ver T42) · el workflow de alumnos se ejecutó contra Render en verde, también con esta versión (run 43329624188)
+Última actualización: 2026-12-07 (app de escritorio, fase 5: subida y con instaladores publicados). Antes, 2026-11-20 (rama `feat/user-stories`, fusionada en `main` el 2026-11-20 por fast-forward (sin PR; publicadas como 421 issues el 2026-11-21): herramientas de las historias de usuario, piloto `EP-LOGIN` versión 2 ejecutado en local, las 37 épicas posteriores al piloto ejecutadas en local con una segunda revisión independiente de sus manejadores (la ejecución es fila a fila; 5 historias de 5 épicas conservan `verificacion: codigo`: 4 porque alguna de sus filas depende de una decisión de producto abierta y 1 por una fila sin oráculo; EP-PROVEEDORES está pendiente de repetir sus tres superficies; ver la sección siguiente). Estado de `main` antes de esa fusión: `fe5c075`, que solo actualiza este archivo sobre `a404214` (`a404214`: auditoría, rediseño «Ciruela» fases 1–5, móvil espejo funcional con builds para emuladores y **«Locators responsive»**, todo subido; CI en verde en `a404214`, run 43326921254) · **Las 4 fases están construidas y desplegadas en Render** (el despliegue de `a404214` está comprobado: ver T42) · el workflow de alumnos se ejecutó contra Render en verde, también con esta versión (run 43329624188)
 
 Leyenda: `[x]` hecho · `[~]` en curso · `[ ]` pendiente
 
 ## App de escritorio — fase 5 (2026-12-07)
 
-Diseño y límites en `docs/DECISIONS.md` («App de escritorio con Electron»); uso y automatización en `docs/DESKTOP.md`. Sin subir.
+Diseño y límites en `docs/DECISIONS.md` («App de escritorio con Electron» e «Instaladores de escritorio»); uso y automatización en `docs/DESKTOP.md`. Subido a `origin/main`.
 
 - [x] **`apps/desktop`** (Electron 45.6.1): la web dentro, servidor local que reenvía `/api` y `/socket.io`, Render por defecto, menú nativo (Ir, Servidor, Acerca de), diálogo de guardar, documentos en ventana propia y enlaces externos al navegador.
 - [x] **Pruebas:** unitarios de `apps/desktop` y 10 specs en `e2e/tests/electron/` (`pnpm e2e:electron`) contra la API local. Comprobado a mano con la configuración de fábrica contra Render (`alumno25`): login, programas, métricas y panel de misión en vivo.
 - [x] **Móvil:** `mobile-builds.yml` compila por defecto contra Render (la Release `v1.0.0` ya apuntaba ahí: comprobado en los dos archivos publicados).
-- [ ] **Instaladores y Release de escritorio** (Windows, macOS, Linux): sin hacer; no se pidieron.
-- [ ] **No verificado:** el paso nuevo del CI (Electron en Linux con `xvfb`) y el cambio de `mobile-builds.yml` en GitHub (nada subido); macOS y Linux; redes con proxy HTTP obligatorio (el reenvío no usa el proxy del sistema).
+- [x] **Instaladores publicados:** Release [`desktop-v1.0.0`](https://github.com/gsanchezm/sigpro/releases/tag/desktop-v1.0.0) (2026-12-07, run 47921728296): Windows (NSIS), macOS arm64 e Intel (dmg, firma ad-hoc) y Linux (AppImage). El workflow `desktop-builds.yml` instaló y abrió cada uno contra Render antes de publicar. «Latest» sigue en la Release móvil.
+- [ ] **No verificado:** el uso a mano en macOS y Linux; los avisos del sistema al abrir un archivo descargado (SmartScreen, Gatekeeper); la AppImage montada con FUSE; redes con proxy HTTP obligatorio (el reenvío no usa el proxy del sistema).
 
 ## Historias de usuario (2026-11-13)
 

@@ -255,7 +255,7 @@ jobs:
             printf '%s\n\n' 'App de escritorio de SIGPRO (Electron), conectada a la API de Render. Sin certificados: el sistema avisará la primera vez.'
             printf '%s\n' '- `SIGPRO-windows-x64-setup.exe`: Windows 10/11. Si sale «Windows protegió su PC»: Más información → Ejecutar de todas formas.'
             printf '%s\n' '- `SIGPRO-macos-arm64.dmg` (Apple Silicon) y `SIGPRO-macos-x64.dmg` (Intel). No está notarizada: tras copiarla a Aplicaciones, `xattr -dr com.apple.quarantine /Applications/SIGPRO.app`.'
-            printf '%s\n' '- `SIGPRO-linux-x86_64.AppImage`: `chmod +x` y ejecutar.'
+            printf '%s\n' '- `SIGPRO-linux-x86_64.AppImage`: `chmod +x` y ejecutar. Si pide FUSE: `APPIMAGE_EXTRACT_AND_RUN=1 ./SIGPRO-linux-x86_64.AppImage` (o instala `libfuse2`).'
             printf '\n%s\n' "Cómo instalarlos y automatizarlos: https://github.com/$GITHUB_REPOSITORY/blob/main/docs/DESKTOP.md"
           } > release-body.md
           cat release-body.md
