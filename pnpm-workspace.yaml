@@ -10,6 +10,8 @@ allowBuilds:
   '@prisma/engines': true
   '@scarf/scarf': false
   '@swc/core': true
+  # Solo sirve para el instalador Squirrel de Windows, que no se usa (el de escritorio es NSIS)
+  electron-winstaller: false
   esbuild: true
   prisma: true
   unrs-resolver: true

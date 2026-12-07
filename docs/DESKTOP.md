@@ -2,14 +2,25 @@
 
 La app de escritorio (`apps/desktop`) lleva dentro **la misma web** y habla con **la API de Render**. Añade lo que solo existe en escritorio: menú nativo, ventanas, diálogo de guardar del sistema y elección de servidor.
 
-## Abrirla
+## Instalarla
+
+Los instaladores están en [Releases](https://github.com/gsanchezm/sigpro/releases), en **«SIGPRO escritorio»** (tag `desktop-vX.Y.Z`). No hay certificados de firma, así que el sistema avisa la primera vez.
+
+| Sistema | Archivo | Al abrirla |
+| --- | --- | --- |
+| Windows 10/11 | `SIGPRO-windows-x64-setup.exe` | Se instala sin permisos de administrador. Si sale «Windows protegió su PC»: **Más información → Ejecutar de todas formas** |
+| macOS | `SIGPRO-macos-arm64.dmg` (Apple Silicon) o `SIGPRO-macos-x64.dmg` (Intel) | Arrástrala a Aplicaciones. No está notarizada: `xattr -dr com.apple.quarantine /Applications/SIGPRO.app` (o Ajustes → Privacidad y seguridad → **Abrir igualmente**) |
+| Linux x86_64 | `SIGPRO-linux-x86_64.AppImage` | `chmod +x SIGPRO-linux-x86_64.AppImage` y ejecutar |
+
+## Abrirla desde el repositorio
 
 ```bash
 pnpm install
 pnpm desktop        # compila shared, web y la app, y la abre
+pnpm desktop:dist   # genera el instalador de tu sistema en apps/desktop/release/
 ```
 
-La primera vez, Electron descarga su binario (más de 100 MB). Todavía **no hay instaladores**: se ejecuta desde el repositorio.
+La primera vez, Electron descarga su binario (más de 100 MB).
 
 | Qué | Cómo |
 | --- | --- |
@@ -47,6 +58,8 @@ Lo que cambia respecto a la web es el **proceso principal**: lo que dibuja el si
 | `confirm()` de `/lab` y `/admin` | `window.on('dialog', …)`, igual que en el navegador |
 | Título de la ventana (servidor) | `BrowserWindow.getAllWindows()[0].getTitle()` |
 
+**Automatizar la app instalada** (sin el repositorio): pasa a `_electron.launch` el ejecutable como `executablePath` y ningún argumento. Los specs de este repo lo hacen con `SIGPRO_DESKTOP_APP=<ejecutable>` (`pnpm e2e:electron` contra la API local, o `pnpm --filter @sigpro/e2e packaged` para el humo contra Render).
+
 Ids del menú: `go-programs`, `go-verification`, `go-nc`, `go-documents`, `go-mission`, `go-profile`, `go-lab`, `server-render`, `server-local`, `server-custom` (solo con `SIGPRO_API_URL`) y `help-about`.
 
 Dos trampas al lanzarla desde tu propio proyecto: pasa la ruta de la app **sin barra final** (en Windows, `…\desktop\` no arranca y no dice por qué), y usa una carpeta `SIGPRO_USER_DATA` temporal por test.
@@ -57,9 +70,18 @@ Appium (con sus drivers de Windows o macOS) solo haría falta para probar los el
 
 El proceso principal levanta un servidor en `127.0.0.1` que sirve el build de la web y reenvía `/api` y `/socket.io` a la API elegida. Para la página todo es el mismo origen: ni la web ni la API cambian (no hay CORS de por medio ni redespliegue) y las rutas son las de la web.
 
+## Publicar una versión
+
+```bash
+gh workflow run desktop-builds.yml -f version=vX.Y.Z -f draft=true   # compila, instala y prueba en los tres sistemas
+gh release edit desktop-vX.Y.Z --draft=false --latest=false          # tras revisar el borrador
+```
+
+Mientras exista un borrador con esa versión, relanzar falla al publicar: publícalo o bórralo antes. Sin `version` solo deja los instaladores como artefactos del run.
+
 ## Límites conocidos
 
-- Sin instaladores ni Release todavía, y con el icono genérico de Electron.
+- Sin certificados: Windows y macOS avisan la primera vez. No se actualiza sola: una versión nueva se descarga e instala otra vez.
 - El reenvío a la API **no usa el proxy del sistema**: en una red que obligue a salir por un proxy HTTP, la app no llegará a Render aunque el navegador sí.
 - El menú está solo en español (la web sí cambia a inglés).
 - Probada en Windows. En macOS y Linux no se ha abierto en local.

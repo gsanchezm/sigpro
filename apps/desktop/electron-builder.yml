@@ -1,0 +1,46 @@
+# Instaladores de la app de escritorio (`pnpm desktop:dist`, o el workflow `desktop-builds.yml` para publicarlos).
+# Sin certificados: Windows va sin firmar y macOS con firma ad-hoc (cómo abrirlos: docs/DESKTOP.md).
+appId: dev.sigpro.desktop
+productName: SIGPRO
+
+directories:
+  output: release
+  buildResources: build # build/icon.png (1024 px, sacado de apps/web/public/icon.svg)
+
+# El proceso principal va compilado en un solo archivo: no hace falta ningún node_modules
+files:
+  - dist/**/*
+  - package.json
+npmRebuild: false
+
+extraMetadata:
+  name: sigpro-desktop # el nombre del paquete del monorepo es `desktop`: daría carpetas de instalación genéricas
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: SIGPRO-windows-x64-setup.${ext}
+
+# Un clic y por usuario: no pide permisos de administrador
+nsis:
+  oneClick: true
+  perMachine: false
+
+mac:
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  category: public.app-category.developer-tools
+  # Firma ad-hoc: sin ninguna firma la app no abre en Apple Silicon. No está notarizada
+  identity: '-'
+  hardenedRuntime: false
+  artifactName: SIGPRO-macos-${arch}.${ext}
+
+linux:
+  target:
+    - target: AppImage
+      arch: [x64]
+  category: Development
+  executableName: sigpro
+  artifactName: SIGPRO-linux-x86_64.${ext}

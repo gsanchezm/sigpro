@@ -86,3 +86,4 @@ Una línea por módulo cerrado.
 
 - **App de escritorio con Electron** (`apps/desktop`): la web dentro, contra la API de Render (o la local), menú nativo, diálogo de guardar, ventanas propias; 10 specs con `_electron` en `e2e/tests/electron/`; guía en `docs/DESKTOP.md`.
 - **Móvil:** las builds de emulador (`mobile-builds.yml`) apuntan a Render por defecto.
+- **Instaladores de escritorio** (Windows, macOS y Linux) con `desktop-builds.yml`, que instala y abre cada uno antes de publicar la Release `desktop-vX.Y.Z`.

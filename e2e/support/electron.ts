@@ -13,6 +13,12 @@ export const DESKTOP_DIR = fileURLToPath(new URL('../../apps/desktop', import.me
 // El binario de Electron es dependencia de `apps/desktop`, no de este paquete
 const electronBinary = (): string => createRequire(join(DESKTOP_DIR, 'package.json'))('electron') as string;
 
+/** Qué abrir: con `SIGPRO_DESKTOP_APP`, el ejecutable ya instalado o empaquetado; sin ella, Electron con la carpeta del repo. */
+const target = (): { executablePath: string; args: string[] } => {
+  const packaged = process.env.SIGPRO_DESKTOP_APP;
+  return packaged ? { executablePath: packaged, args: [] } : { executablePath: electronBinary(), args: [DESKTOP_DIR] };
+};
+
 // Puerto propio de los specs: no choca con una app abierta a mano y mantiene el mismo origen al reabrir
 const TEST_PORT = '47616';
 
@@ -27,8 +33,7 @@ export const launchDesktop = async ({ userData, apiUrl = API_URL }: LaunchOption
   const inherited = Object.fromEntries(Object.entries(process.env).filter((entry): entry is [string, string] => entry[1] !== undefined));
   const { SIGPRO_API_URL: _ignored, ...env } = inherited;
   const app = await _electron.launch({
-    executablePath: electronBinary(),
-    args: [DESKTOP_DIR],
+    ...target(),
     env: { ...env, SIGPRO_USER_DATA: userData, SIGPRO_PORT: TEST_PORT, ...(apiUrl ? { SIGPRO_API_URL: apiUrl } : {}) },
   });
   const window = await app.firstWindow();

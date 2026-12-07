@@ -1,0 +1,238 @@
+name: Desktop builds (instaladores)
+
+# Compila la app de escritorio (Electron) en Windows, macOS y Linux. En cada sistema instala lo recién compilado y lo abre
+# (humo de `e2e/tests/packaged`, contra Render y sin escribir nada). Con `version` publica la Release `desktop-vX.Y.Z`.
+# Sin certificados: Windows va sin firmar y macOS con firma ad-hoc. Se lanza a mano (Actions → Run workflow) o con
+# `gh workflow run desktop-builds.yml`. Cómo instalarlos: docs/DESKTOP.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Versión para publicar una Release (p. ej. v1.0.0; el tag será desktop-v1.0.0). Vacío = solo artefactos del run
+        default: ''
+      release_notes:
+        description: Notas de la Release (opcional; se añaden a las autogeneradas)
+        default: ''
+      draft:
+        description: Crear la Release como borrador (sin tag público)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  CI: 'true'
+
+jobs:
+  # Antes de gastar minutos: formato vX.Y.Z y que ni el tag ni la Release existan (no se pisa nada)
+  prepare:
+    name: Comprobar la versión
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      app_version: ${{ steps.check.outputs.app_version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        name: Validar la versión
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ -z "$VERSION" ]; then
+            echo "Sin versión: solo se dejan artefactos del run, no se publica Release"
+            echo "tag=" >> "$GITHUB_OUTPUT"
+            echo "app_version=$(node -p "require('./apps/desktop/package.json').version")" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::La versión no tiene el formato vX.Y.Z (p. ej. v1.0.0)"
+            exit 1
+          fi
+          TAG="desktop-$VERSION"
+          RELEASES="$(gh release list --limit 1000 --json tagName --jq '.[].tagName')"
+          if grep -qxF "$TAG" <<< "$RELEASES"; then
+            echo "::error::Ya existe la Release $TAG: elige otra versión (no se pisa)"
+            exit 1
+          fi
+          TAGS="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" --jq '.[].ref')"
+          if grep -qxF "refs/tags/$TAG" <<< "$TAGS"; then
+            echo "::error::Ya existe el tag $TAG: elige otra versión (no se pisa)"
+            exit 1
+          fi
+          echo "Se publicará la Release $TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "app_version=${VERSION#v}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: ${{ matrix.name }}
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows-latest }
+          - { name: macOS, os: macos-latest }
+          - { name: Linux, os: ubuntu-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      APP_VERSION: ${{ needs.prepare.outputs.app_version }}
+      SIGPRO_DESKTOP_VERSION: ${{ needs.prepare.outputs.app_version }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Compilar la web y la app
+        run: pnpm turbo run build --filter=desktop...
+
+      # `--publish never`: las Releases las publica el último job, solo si los tres sistemas pasan
+      - name: Generar el instalador
+        run: pnpm --filter desktop exec electron-builder --publish never "-c.extraMetadata.version=$APP_VERSION"
+
+      - name: Instalar y probar (Windows)
+        if: runner.os == 'Windows'
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          Start-Process -FilePath (Resolve-Path apps/desktop/release/SIGPRO-windows-x64-setup.exe) -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter SIGPRO.exe | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $exe) { throw 'El instalador no dejó SIGPRO.exe' }
+          "Instalada en $exe"
+          $env:SIGPRO_DESKTOP_APP = $exe
+          pnpm --filter '@sigpro/e2e' packaged
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Instalar y probar (macOS)
+        if: runner.os == 'macOS'
+        timeout-minutes: 10
+        run: |
+          for arch in arm64 x64; do
+            mount="$(mktemp -d)"
+            hdiutil attach -nobrowse -readonly -mountpoint "$mount" "apps/desktop/release/SIGPRO-macos-$arch.dmg"
+            mkdir -p "$RUNNER_TEMP/installed/$arch"
+            cp -R "$mount/SIGPRO.app" "$RUNNER_TEMP/installed/$arch/"
+            hdiutil detach "$mount"
+            codesign --verify --deep --strict "$RUNNER_TEMP/installed/$arch/SIGPRO.app"
+            codesign -dv "$RUNNER_TEMP/installed/$arch/SIGPRO.app" 2>&1 | grep -E 'Identifier|Signature'
+          done
+          SIGPRO_DESKTOP_APP="$RUNNER_TEMP/installed/arm64/SIGPRO.app/Contents/MacOS/SIGPRO" pnpm --filter @sigpro/e2e packaged
+          # La de Intel solo se puede abrir si el runner tiene Rosetta
+          if arch -x86_64 /usr/bin/true 2>/dev/null; then
+            SIGPRO_DESKTOP_APP="$RUNNER_TEMP/installed/x64/SIGPRO.app/Contents/MacOS/SIGPRO" pnpm --filter @sigpro/e2e packaged
+          else
+            echo "::warning::Sin Rosetta: la app de Intel no se ha abierto"
+          fi
+
+      - name: Instalar y probar (Linux)
+        if: runner.os == 'Linux'
+        timeout-minutes: 10
+        run: |
+          image="$PWD/apps/desktop/release/SIGPRO-linux-x86_64.AppImage"
+          chmod +x "$image"
+          (cd "$RUNNER_TEMP" && "$image" --appimage-extract > /dev/null)
+          SIGPRO_DESKTOP_APP="$RUNNER_TEMP/squashfs-root/sigpro" \
+            xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" pnpm --filter @sigpro/e2e packaged
+
+      # Solo informa (no bloquea): abrir la AppImage como un alumno, sin `--no-sandbox` (Ubuntu 24.04 restringe el sandbox)
+      - name: AppImage sin --no-sandbox (Linux)
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        timeout-minutes: 3
+        run: |
+          APPIMAGE_EXTRACT_AND_RUN=1 SIGPRO_PORT=47620 xvfb-run --auto-servernum \
+            apps/desktop/release/SIGPRO-linux-x86_64.AppImage > "$RUNNER_TEMP/appimage.log" 2>&1 &
+          for _ in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:47620/ > /dev/null; then echo "::notice::La AppImage abre sin --no-sandbox"; exit 0; fi
+            sleep 1
+          done
+          tail -n 20 "$RUNNER_TEMP/appimage.log"
+          echo "::warning::La AppImage no abre sin --no-sandbox en este Ubuntu"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sigpro-desktop-${{ matrix.name }}
+          path: |
+            apps/desktop/release/SIGPRO-*.exe
+            apps/desktop/release/SIGPRO-*.dmg
+            apps/desktop/release/SIGPRO-*.AppImage
+          if-no-files-found: error
+          retention-days: 30
+
+  # Solo con `version`, y solo si los tres sistemas terminaron bien (nunca una Release a medias)
+  release:
+    name: Publicar la Release
+    needs: [prepare, build]
+    if: ${{ needs.prepare.outputs.tag != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+      # `prepare` solo tiene lectura y no ve los borradores; este job sí
+      - name: Comprobar que no queda otra Release (borradores incluidos) con esa versión
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          RELEASES="$(gh release list --limit 1000 --json tagName --jq '.[].tagName')"
+          if grep -qxF "$TAG" <<< "$RELEASES"; then
+            echo "::error::Ya hay una Release o un borrador con $TAG: publícalo o bórralo antes de relanzar"
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sigpro-desktop-*
+          path: artifacts
+          merge-multiple: true
+
+      # Las notas viajan por `env`, nunca dentro del script
+      - name: Texto de la Release
+        env:
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+        run: |
+          set -euo pipefail
+          {
+            if [ -n "$RELEASE_NOTES" ]; then printf '%s\n\n' "$RELEASE_NOTES"; fi
+            printf '%s\n\n' 'App de escritorio de SIGPRO (Electron), conectada a la API de Render. Sin certificados: el sistema avisará la primera vez.'
+            printf '%s\n' '- `SIGPRO-windows-x64-setup.exe`: Windows 10/11. Si sale «Windows protegió su PC»: Más información → Ejecutar de todas formas.'
+            printf '%s\n' '- `SIGPRO-macos-arm64.dmg` (Apple Silicon) y `SIGPRO-macos-x64.dmg` (Intel). No está notarizada: tras copiarla a Aplicaciones, `xattr -dr com.apple.quarantine /Applications/SIGPRO.app`.'
+            printf '%s\n' '- `SIGPRO-linux-x86_64.AppImage`: `chmod +x` y ejecutar.'
+            printf '\n%s\n' "Cómo instalarlos y automatizarlos: https://github.com/$GITHUB_REPOSITORY/blob/main/docs/DESKTOP.md"
+          } > release-body.md
+          cat release-body.md
+
+      # `make_latest: false`: la etiqueta «Latest» sigue en la Release de las apps móviles
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: SIGPRO escritorio ${{ inputs.version }}
+          draft: ${{ inputs.draft }}
+          make_latest: 'false'
+          generate_release_notes: true
+          body_path: release-body.md
+          files: artifacts/*
+          fail_on_unmatched_files: true

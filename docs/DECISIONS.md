@@ -685,5 +685,16 @@ El usuario pidió la app de escritorio y aprobó la propuesta (la web empaquetad
 - **Dependencias solo de desarrollo; el proceso principal se compila a un archivo con esbuild.** *Empaquetar más adelante no necesitará `node_modules`.*
 - **Electron 45.6.1 y `@types/node` 24 en `apps/desktop`.** *La última estable al hacerlo, y pasa las políticas de cadena de suministro de pnpm. Su binario no se baja al instalar las dependencias, así que Render no cambia. Al entrar `@types/node` 24 en el árbol, pnpm lo usa también como par de los tipos de Vite de la web (`typecheck` en verde).*
 - **Menú solo en español.** *Traducirlo exigiría que la web avise al proceso principal del idioma; el curso es en español.*
-- **Sin instaladores ni Release.** *No se pidieron; publicar cambia el repositorio público.*
+- **Instaladores y Release: no en este primer paso.** *Se pidieron después (ver «Instaladores de escritorio»).*
 - **Móvil: `mobile-builds.yml` compila contra Render por defecto** (sustituye a «local por defecto» de las Releases). *El usuario pidió que las apps móviles llamen a la API de Render. La `v1.0.0` ya lo hacía. El desarrollo (`expo start`) y los e2e siguen con la API local: el CORS de Render no admite `localhost:8081` y los tests necesitan reiniciar datos.*
+
+## Instaladores de escritorio (2026-12-07)
+
+El usuario pidió publicarlos.
+
+- **electron-builder 26.18.0:** NSIS de un clic y por usuario (Windows x64), dmg arm64 y x64 (macOS) y AppImage x86_64 (Linux). *Sin permisos de administrador en el aula y sin dependencias de empaquetado nativas. Un `.deb` obligaría a declarar un mantenedor con correo; se añade si hace falta.*
+- **Sin certificados:** Windows sin firmar; macOS con firma ad-hoc (`identity: "-"`) y sin notarizar. *No hay cuenta de Apple Developer ni certificado de Windows. Sin ninguna firma la app no abre en Apple Silicon.*
+- **Release aparte, tag `desktop-vX.Y.Z`, sin quitar «Latest» a la móvil.** *`vX.Y.Z` es el espacio de nombres de las Releases móviles; las dos apps se publican por separado.*
+- **El workflow instala lo compilado y lo abre en cada sistema antes de publicar** (`e2e/tests/packaged`, contra Render, solo lectura). *Es la única prueba disponible para macOS y Linux.*
+- **`electron-winstaller` sin script de instalación** (`allowBuilds: false`). *Solo sirve para el instalador Squirrel, que no se usa.*
+- **Icono de la app: el `icon.svg` de la web** rasterizado a 1024 px en `apps/desktop/build/icon.png`.

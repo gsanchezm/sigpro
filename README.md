@@ -87,6 +87,7 @@ Usuarios demo (existen en cada tenant; `?tenant=alumno01` o el selector de `/lab
 | `pnpm lint` · `pnpm typecheck` · `pnpm test` | Calidad (ESLint sin `switch`/`any`/`data-testid` ni `testID` literales, `tsc`, Vitest) |
 | `pnpm build` | Compila `shared`, `api` (Prisma + Nest), `web` (Vite; también genera el zip de `examples/`), `mobile` (`expo export` web) y `desktop` (build de la web para Electron + proceso principal) |
 | `pnpm desktop` | Compila y abre la app de escritorio (contra Render; el menú Servidor cambia a la API local) |
+| `pnpm desktop:dist` | Genera el instalador de escritorio de tu sistema; los publicados salen del workflow `desktop-builds.yml` ([`docs/DESKTOP.md`](docs/DESKTOP.md)) |
 | `pnpm e2e:electron` | Specs de humo de la app de escritorio con `_electron` (arranca la API; necesita antes `pnpm build`) |
 | `pnpm seed` | Reinicia el seed de todos los tenants desde la CLI |
 | `pnpm e2e` | Specs de humo de la web en escritorio (proyecto `desktop`, 1440 px, en serie; arranca API y web; `CI=true` sirve el build con `vite preview`) |

@@ -10,6 +10,7 @@
     "mobile": "playwright test -c playwright.mobile.config.ts --project=mobile",
     "mobile:screens": "playwright test -c playwright.mobile.config.ts --project=mobile-screens",
     "electron": "playwright test -c playwright.electron.config.ts",
+    "packaged": "playwright test -c playwright.packaged.config.ts",
     "install:browsers": "playwright install chromium",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit"
