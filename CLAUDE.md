@@ -16,6 +16,7 @@ Si el plan y el design system se contradicen, gana `docs/design-system.md` en lo
 - `apps/api`: NestJS + Prisma + PostgreSQL. OpenAPI en `/api/docs`. JWT + roles. Socket.IO. Endpoints `/api/admin/reset`, `/api/admin/chaos`.
 - `apps/web`: React 18 + Vite + TypeScript + Tailwind + React Router. PWA. Tokens del design system como CSS variables (`[data-theme="light|dark"]`).
 - `apps/mobile`: Expo + Expo Router (fase 4; no empezar antes).
+- `apps/desktop`: Electron (fase 5). Lleva el build de la web y la sirve desde un servidor local que reenvía `/api` y `/socket.io` a la API (Render por defecto). Sin UI propia: lo nativo va en el proceso principal. Ver `docs/DESKTOP.md`.
 - `packages/shared`: tipos, esquemas Zod, cliente HTTP, `testids.ts`, i18n ES/EN.
 - Local: `docker compose up -d db` → API `:3000`, web `:5173`, Expo `:8081`.
 

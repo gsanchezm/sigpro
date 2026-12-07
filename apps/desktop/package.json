@@ -1,0 +1,25 @@
+{
+  "name": "desktop",
+  "productName": "SIGPRO",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SIGPRO escritorio — Electron con el build de la web y la API de Render",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && electron .",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "seed": "echo \"(desktop) nada que sembrar\""
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "electron": "45.6.1",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7",
+    "web": "workspace:*"
+  }
+}

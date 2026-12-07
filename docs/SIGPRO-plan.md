@@ -30,6 +30,7 @@ La web, el móvil y las suites de los alumnos consumen la misma API; el paquete 
 | API | NestJS + Prisma + PostgreSQL | OpenAPI automático con decoradores, guards para roles, WebSocket gateway incluido |
 | Web | React 18 + Vite + Tailwind + React Router | Build estático barato de hostear; PWA con `vite-plugin-pwa` |
 | Móvil | Expo (React Native) + Expo Router | Navegación con las mismas rutas que la web; `expo start --web` sirve de respaldo |
+| Escritorio | Electron (fase 5) | La misma web con menú, ventanas y diálogos nativos; blanco para `_electron` de Playwright |
 | Compartido | `packages/shared`: tipos, Zod, cliente `fetch`, constantes de `data-testid` | Un cambio de contrato rompe web, móvil y tests al mismo tiempo, que es lo que quieres |
 | Auth | JWT en header + refresh; MFA simulado (código fijo por usuario de seed) | Permite enseñar `storageState`, reuse de sesión y pruebas de permisos |
 | Tiempo real | Socket.IO | Panel de "estado de misión" que cambia solo; ejercicio de `waitForEvent` y aserciones asíncronas |
@@ -314,6 +315,7 @@ Cuatro fases; la fase 1 ya permite dar las primeras cinco sesiones, y cada fase 
 2. **Núcleo del dominio (fase 2).** Requisitos con árbol y estados, Verificación con uploads y PDF, Documentos con iframe y permisos, AuditLog. Entregable: cubre sesiones 6 a 9.
 3. **Dinámica y caos (fase 3).** Panel de misión con WebSocket, No conformidades kanban, modo caos, bugs plantados documentados, i18n y modo oscuro. Entregable: cubre sesiones 10 y 11.
 4. **Móvil y CI (fase 4).** App Expo con los módulos 1, 2, 5 y 7, workflow de GitHub Actions de referencia, página `/lab` con enlaces de descarga. Entregable: material de la sesión 12 y base para un curso de Appium.
+5. **Escritorio (fase 5, añadida el 2026-12-07).** App Electron con la web dentro, contra la API de Render, con menú nativo, diálogo de guardar y ventanas propias. Entregable: automatización de Electron con Playwright (ver `docs/DESKTOP.md`).
 
 Decisiones pendientes antes de arrancar:
 

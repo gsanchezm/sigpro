@@ -14,6 +14,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
+      // En la app de escritorio (apps/desktop) el service worker solo serviría versiones antiguas tras actualizarla
+      disable: process.env.SIGPRO_TARGET === 'desktop',
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {

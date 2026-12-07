@@ -101,6 +101,13 @@ jobs:
       - name: E2E de humo (app móvil)
         run: pnpm e2e:mobile
 
+      # La app de escritorio la compiló `pnpm build`. El binario de Electron no se descarga al instalar las dependencias, y en
+      # Linux Electron necesita una pantalla (xvfb)
+      - name: E2E de humo (app de escritorio, Electron)
+        run: |
+          pnpm --filter desktop exec install-electron
+          xvfb-run --auto-servernum pnpm e2e:electron
+
       - name: Subir informe de Playwright
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
@@ -109,5 +116,7 @@ jobs:
           path: |
             e2e/playwright-report/
             e2e/playwright-report-mobile/
+            e2e/playwright-report-electron/
             e2e/test-results/
+            e2e/test-results-electron/
           retention-days: 7

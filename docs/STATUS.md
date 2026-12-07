@@ -4,6 +4,16 @@
 
 Leyenda: `[x]` hecho · `[~]` en curso · `[ ]` pendiente
 
+## App de escritorio — fase 5 (2026-12-07)
+
+Diseño y límites en `docs/DECISIONS.md` («App de escritorio con Electron»); uso y automatización en `docs/DESKTOP.md`. Sin subir.
+
+- [x] **`apps/desktop`** (Electron 45.6.1): la web dentro, servidor local que reenvía `/api` y `/socket.io`, Render por defecto, menú nativo (Ir, Servidor, Acerca de), diálogo de guardar, documentos en ventana propia y enlaces externos al navegador.
+- [x] **Pruebas:** unitarios de `apps/desktop` y 10 specs en `e2e/tests/electron/` (`pnpm e2e:electron`) contra la API local. Comprobado a mano con la configuración de fábrica contra Render (`alumno25`): login, programas, métricas y panel de misión en vivo.
+- [x] **Móvil:** `mobile-builds.yml` compila por defecto contra Render (la Release `v1.0.0` ya apuntaba ahí: comprobado en los dos archivos publicados).
+- [ ] **Instaladores y Release de escritorio** (Windows, macOS, Linux): sin hacer; no se pidieron.
+- [ ] **No verificado:** el paso nuevo del CI (Electron en Linux con `xvfb`) y el cambio de `mobile-builds.yml` en GitHub (nada subido); macOS y Linux; redes con proxy HTTP obligatorio (el reenvío no usa el proxy del sistema).
+
 ## Historias de usuario (2026-11-13)
 
 Rama `feat/user-stories`, **fusionada en `main` el 2026-11-20** (fast-forward desde `origin/feat/user-stories`, sin PR) y **publicadas en GitHub el 2026-11-21**: 421 issues (38 épicas y 383 historias, estas enlazadas como sub-issues de su épica) con `pnpm stories:sync -- --apply`. Una segunda ejecución en seco dice «Nada que sincronizar» y GitHub cuenta 421 issues abiertos con 421 marcas distintas. Lo que se edite en GitHub se restablece en la siguiente sincronización: el Markdown manda (ver `docs/user-stories/README.md`). Requisitos de SIGPRO como épicas e historias en español (`docs/user-stories/`), para practicar la lectura de requisitos y como referencia contra la que se prueba la app. Diseño en `docs/superpowers/specs/2026-11-13-user-stories-design.md`, guía del redactor en `docs/user-stories/README.md` y decisiones en `docs/DECISIONS.md` («Historias de usuario (herramientas)»). Esta fase no modifica el código de las apps.

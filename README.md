@@ -29,8 +29,9 @@ Cifras de la última pasada (CI de GitHub en verde, run 43256636909): **tests un
 | `apps/api` | NestJS + Prisma + PostgreSQL. JWT + roles, MFA simulado, OpenAPI en `/api/docs`, Socket.IO, `/api/admin/reset` y `/api/admin/chaos` |
 | `apps/web` | React 18 + Vite + Tailwind 4, design system «1a Ciruela» (morado, Geist) como CSS variables, claro/oscuro, ES/EN, PWA |
 | `apps/mobile` | Expo SDK 58 + Expo Router (React 19): mismas rutas, mismo cliente y mismos ids que la web (misma paleta Ciruela y Geist que la web) |
+| `apps/desktop` | Electron: la misma web dentro, contra la API de Render, con menú nativo y diálogos del sistema. Guía y cómo automatizarla con Playwright en [`docs/DESKTOP.md`](docs/DESKTOP.md) |
 | `packages/shared` | Tipos, esquemas Zod, cliente HTTP, i18n ES/EN y `testids.ts` |
-| `e2e` | Playwright: specs de humo de la web y del móvil y capturas de pantalla |
+| `e2e` | Playwright: specs de humo de la web, del móvil y de la app de escritorio, y capturas de pantalla |
 | `examples` | Proyecto Playwright + TypeScript de referencia para los alumnos (independiente del monorepo: `npm`, su propio `package.json`) |
 
 ## Módulos
@@ -84,7 +85,9 @@ Usuarios demo (existen en cada tenant; `?tenant=alumno01` o el selector de `/lab
 | Comando | Qué hace |
 | --- | --- |
 | `pnpm lint` · `pnpm typecheck` · `pnpm test` | Calidad (ESLint sin `switch`/`any`/`data-testid` ni `testID` literales, `tsc`, Vitest) |
-| `pnpm build` | Compila `shared`, `api` (Prisma + Nest), `web` (Vite; también genera el zip de `examples/`) y `mobile` (`expo export` web) |
+| `pnpm build` | Compila `shared`, `api` (Prisma + Nest), `web` (Vite; también genera el zip de `examples/`), `mobile` (`expo export` web) y `desktop` (build de la web para Electron + proceso principal) |
+| `pnpm desktop` | Compila y abre la app de escritorio (contra Render; el menú Servidor cambia a la API local) |
+| `pnpm e2e:electron` | Specs de humo de la app de escritorio con `_electron` (arranca la API; necesita antes `pnpm build`) |
 | `pnpm seed` | Reinicia el seed de todos los tenants desde la CLI |
 | `pnpm e2e` | Specs de humo de la web en escritorio (proyecto `desktop`, 1440 px, en serie; arranca API y web; `CI=true` sirve el build con `vite preview`) |
 | `pnpm e2e:responsive` | Los specs de `e2e/tests/responsive/` en los tres proyectos: `desktop` (1440 px), `tablet` (iPad, 810 px) y `mobile` (iPhone 14, 390 px), con 2 workers. Un solo corte de diseño a 1024 px (ver `docs/DECISIONS.md`, «Locators responsive») |

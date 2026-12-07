@@ -33,8 +33,8 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
-      // La app móvil tiene su propia configuración (playwright.mobile.config.ts)
-      testIgnore: ['**/screens*.spec.ts', '**/mobile/**'],
+      // La app móvil y la de escritorio tienen su propia configuración (playwright.mobile.config.ts, playwright.electron.config.ts)
+      testIgnore: ['**/screens*.spec.ts', '**/mobile/**', '**/electron/**'],
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
     // Diseño responsive de la web: tablet (iPad, 810 px) y móvil (iPhone 14, 390 px). Solo corren los specs de tests/responsive

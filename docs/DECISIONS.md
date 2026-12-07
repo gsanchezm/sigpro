@@ -668,3 +668,22 @@ Decisiones al construir `packages/stories` (linter, sincronización con GitHub y
 - **La versión del tag se escribe en `expo.version` solo en el runner.** *La app y la Release dicen lo mismo sin commitear nada.*
 - **Las URLs de API de la Release son las del workflow (local por defecto).** *Propuesta mía que el usuario no corrigió; para Render se pasan `ios_api_url` y `android_api_url`. El cuerpo de cada Release dice cuál lleva cada archivo.*
 - **No se replica `omnipizza-debug-androidTest.apk`.** *No lo produce el workflow de OmniPizza que se leyó.*
+
+## App de escritorio con Electron (2026-12-07)
+
+El usuario pidió la app de escritorio y aprobó la propuesta (la web empaquetada, unas pocas funciones nativas para probar y un spec de Playwright), con la API de Render.
+
+- **La web de dentro es la de `apps/web`, sin pantallas propias.** *Paridad completa sin duplicar UI; los locators y `data-testid` valen igual. Por eso no hay specs de capturas nuevos: las pantallas son las que ya capturan los de la web.*
+- **Servidor local en `127.0.0.1` que sirve el build y reenvía `/api` y `/socket.io`** (quita `Origin` y `Referer`). *Un renderer en `file://` o en un esquema propio chocaría con `CORS_ORIGIN` de la API y obligaría a redesplegar Render, rompería las rutas del `BrowserRouter` y no cubriría el WebSocket. Descartado también cargar `sigpro-web.onrender.com`: no sería una app con la web dentro. Solo atiende peticiones con `Host` propio (DNS rebinding).*
+- **Puerto fijo 47615, con otro libre como reserva.** *`localStorage` (sesión, tema, tenant) va por origen.*
+- **Con la API caída se corta la conexión** en vez de responder 502. *La web muestra así su aviso de «No se pudo contactar con el servidor», igual que en el navegador.*
+- **Render de fábrica; «Local» en el menú; `SIGPRO_API_URL` manda.** *Los specs usan la API local: CI no depende de Render ni escribe en sus tenants.*
+- **El tenant se elige en `/lab`** (menú Ir › Laboratorio). *La web ya tiene ese selector y cierra la sesión al cambiar; no hace falta uno nativo.*
+- **Sin service worker en el build de escritorio** (`SIGPRO_TARGET=desktop` en `vite.config.ts`). *Serviría versiones viejas tras actualizar la app.*
+- **Sin `preload` ni IPC:** la web no tiene acceso a Node (`sandbox`, `contextIsolation`) y el menú navega con `pushState` + `popstate`. *La web no necesita nada de escritorio, así que no se toca.*
+- **El diálogo de guardar se abre con `dialog.showSaveDialogSync` en `will-download`.** *El diálogo por defecto de Chromium no se puede sustituir desde un test.*
+- **Dependencias solo de desarrollo; el proceso principal se compila a un archivo con esbuild.** *Empaquetar más adelante no necesitará `node_modules`.*
+- **Electron 45.6.1 y `@types/node` 24 en `apps/desktop`.** *Última estable con más de un día (regla de pnpm). Su binario no se baja al instalar las dependencias, así que Render no cambia. Al entrar `@types/node` 24 en el árbol, pnpm lo usa también como par de los tipos de Vite de la web (`typecheck` en verde).*
+- **Menú solo en español.** *Traducirlo exigiría que la web avise al proceso principal del idioma; el curso es en español.*
+- **Sin instaladores ni Release.** *No se pidieron; publicar cambia el repositorio público.*
+- **Móvil: `mobile-builds.yml` compila contra Render por defecto** (sustituye a «local por defecto» de las Releases). *El usuario pidió que las apps móviles llamen a la API de Render. La `v1.0.0` ya lo hacía. El desarrollo (`expo start`) y los e2e siguen con la API local: el CORS de Render no admite `localhost:8081` y los tests necesitan reiniciar datos.*
