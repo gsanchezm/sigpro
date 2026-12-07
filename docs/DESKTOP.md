@@ -86,5 +86,5 @@ Mientras exista un borrador con esa versión, relanzar falla al publicar: publí
 - Sin certificados: Windows y macOS avisan la primera vez. No se actualiza sola: una versión nueva se descarga e instala otra vez.
 - El reenvío a la API **no usa el proxy del sistema**: en una red que obligue a salir por un proxy HTTP, la app no llegará a Render aunque el navegador sí.
 - El menú está solo en español (la web sí cambia a inglés).
-- En Linux, si el sistema restringe los *user namespaces* (Ubuntu 24.04), el lanzador de la AppImage añade `--no-sandbox` por su cuenta: la app abre, pero sin el sandbox de Chromium. Solo carga su propia web; los enlaces externos van al navegador.
+- En Linux la app puede correr **sin el sandbox de Chromium**: el lanzador de la AppImage añade `--no-sandbox` si el sistema no permite *user namespaces* (con la restricción de Ubuntu 24.04 activa, abre igualmente), y la entrada de menú que lleva dentro (si se integra en el escritorio) lo pasa siempre. Solo carga su propia web; los enlaces externos van al navegador.
 - Probada a fondo en Windows. En macOS (Apple Silicon e Intel) y Linux solo se ha comprobado en GitHub que cada instalador abre la pantalla de acceso y llega a la API; nadie la ha usado a mano, ni se ha visto el aviso del sistema al abrir un archivo descargado.

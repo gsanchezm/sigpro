@@ -698,3 +698,5 @@ El usuario pidió publicarlos.
 - **El workflow instala lo compilado y lo abre en cada sistema antes de publicar** (`e2e/tests/packaged`, contra Render, solo lectura). *Es la única prueba disponible para macOS y Linux.*
 - **`electron-winstaller` sin script de instalación** (`allowBuilds: false`). *Solo sirve para el instalador Squirrel, que no se usa.*
 - **Icono de la app: el `icon.svg` de la web** rasterizado a 1024 px en `apps/desktop/build/icon.png`.
+- **macOS se compila en `macos-15` y el dmg de Intel se prueba en `macos-15-intel`.** *`macos-latest` (macos-26-arm64) pasó dos veces 15 minutos sin asignar runner; en el de Apple Silicon la app x64, bajo Rosetta, no arrancaba en 2 minutos.*
+- **Se acepta que en Linux pueda correr sin el sandbox de Chromium** (es lo que trae la AppImage de electron-builder: `AppRun` añade `--no-sandbox` si no hay user namespaces y su entrada de menú lo pasa siempre). *La app solo carga su propia web; cambiarlo exigiría otro formato de paquete o el toolset de AppImage aún en beta.*
