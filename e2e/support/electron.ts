@@ -31,7 +31,10 @@ export const launchDesktop = async ({ userData, apiUrl = API_URL }: LaunchOption
     args: [DESKTOP_DIR],
     env: { ...env, SIGPRO_USER_DATA: userData, SIGPRO_PORT: TEST_PORT, ...(apiUrl ? { SIGPRO_API_URL: apiUrl } : {}) },
   });
-  return { app, window: await app.firstWindow() };
+  const window = await app.firstWindow();
+  // La app abre al tamaño que quepa en la pantalla; por debajo de 1024 px la web cambia al diseño móvil
+  await window.setViewportSize({ width: 1440, height: 900 });
+  return { app, window };
 };
 
 /** La barra de menú es del sistema operativo y no está en el DOM: se dispara desde el proceso principal. */

@@ -106,7 +106,7 @@ jobs:
       - name: E2E de humo (app de escritorio, Electron)
         run: |
           pnpm --filter desktop exec install-electron
-          xvfb-run --auto-servernum pnpm e2e:electron
+          xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" pnpm e2e:electron
 
       - name: Subir informe de Playwright
         if: ${{ !cancelled() }}
