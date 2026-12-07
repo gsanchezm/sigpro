@@ -135,12 +135,6 @@ jobs:
             codesign -dv "$RUNNER_TEMP/installed/$arch/SIGPRO.app" 2>&1 | grep -E 'Identifier|Signature'
           done
           SIGPRO_DESKTOP_APP="$RUNNER_TEMP/installed/arm64/SIGPRO.app/Contents/MacOS/SIGPRO" pnpm --filter @sigpro/e2e packaged
-          # La de Intel solo se puede abrir si el runner tiene Rosetta
-          if arch -x86_64 /usr/bin/true 2>/dev/null; then
-            SIGPRO_DESKTOP_APP="$RUNNER_TEMP/installed/x64/SIGPRO.app/Contents/MacOS/SIGPRO" pnpm --filter @sigpro/e2e packaged
-          else
-            echo "::warning::Sin Rosetta: la app de Intel no se ha abierto"
-          fi
 
       - name: Instalar y probar (Linux)
         if: runner.os == 'Linux'
@@ -177,10 +171,46 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  # Solo con `version`, y solo si los tres sistemas terminaron bien (nunca una Release a medias)
+  # El dmg de Intel se abre en un Mac Intel: en el runner de Apple Silicon, bajo Rosetta, la app no llega a arrancar a tiempo
+  mac-intel:
+    name: macOS Intel (probar el dmg)
+    needs: [prepare, build]
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    env:
+      SIGPRO_DESKTOP_VERSION: ${{ needs.prepare.outputs.app_version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Instalar dependencias de las pruebas
+        run: pnpm install --frozen-lockfile --filter @sigpro/e2e...
+
+      # El mismo archivo que se publica, no otro compilado aquí
+      - uses: actions/download-artifact@v4
+        with:
+          name: sigpro-desktop-macOS
+          path: artifacts
+
+      - name: Instalar y probar
+        timeout-minutes: 10
+        run: |
+          mount="$(mktemp -d)"
+          hdiutil attach -nobrowse -readonly -mountpoint "$mount" artifacts/SIGPRO-macos-x64.dmg
+          cp -R "$mount/SIGPRO.app" "$RUNNER_TEMP/"
+          hdiutil detach "$mount"
+          SIGPRO_DESKTOP_APP="$RUNNER_TEMP/SIGPRO.app/Contents/MacOS/SIGPRO" pnpm --filter @sigpro/e2e packaged
+
+  # Solo con `version`, y solo si todo lo anterior terminó bien (nunca una Release a medias)
   release:
     name: Publicar la Release
-    needs: [prepare, build]
+    needs: [prepare, build, mac-intel]
     if: ${{ needs.prepare.outputs.tag != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
