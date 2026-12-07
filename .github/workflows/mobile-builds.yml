@@ -6,8 +6,8 @@ name: Mobile builds (emuladores)
 # No hace falta cuenta de Expo ni de Apple Developer. Se lanza a mano (Actions → «Mobile builds (emuladores)» → Run workflow)
 # o con `gh workflow run mobile-builds.yml`. Cómo instalarlos: docs/MOBILE-EMULADORES.md.
 #
-# La URL de la API se incrusta al compilar (`EXPO_PUBLIC_API_URL`): por eso es un parámetro. Los valores por defecto sirven
-# para la API local (docker compose + `pnpm --filter api start`); para apuntar a Render, pon su URL con `/api` al final.
+# La URL de la API se incrusta al compilar (`EXPO_PUBLIC_API_URL`): por eso es un parámetro. Por defecto, la de Render (es lo
+# que instalan los alumnos); para la API local, `http://localhost:3000/api` en iOS y `http://10.0.2.2:3000/api` en Android.
 
 on:
   workflow_dispatch:
@@ -18,11 +18,11 @@ on:
         options: [both, ios, android]
         default: both
       ios_api_url:
-        description: API para el simulador de iOS (localhost es la Mac)
-        default: http://localhost:3000/api
+        description: API para el simulador de iOS (Render; API local = http://localhost:3000/api)
+        default: https://sigpro-api.onrender.com/api
       android_api_url:
-        description: API para el emulador de Android (10.0.2.2 es la máquina anfitriona)
-        default: http://10.0.2.2:3000/api
+        description: API para el emulador de Android (Render; API local = http://10.0.2.2:3000/api)
+        default: https://sigpro-api.onrender.com/api
       tenant:
         description: Tenant por defecto de la pantalla de acceso
         default: demo

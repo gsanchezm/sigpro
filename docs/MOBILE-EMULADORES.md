@@ -12,12 +12,12 @@ La app móvil (`apps/mobile`, Expo) se puede usar de tres formas: en el navegado
 | Parámetro | Por defecto | Para qué |
 | --- | --- | --- |
 | `platforms` | `both` | `ios`, `android` o ambos |
-| `ios_api_url` | `http://localhost:3000/api` | La API que verá el simulador de iOS (`localhost` es tu Mac) |
-| `android_api_url` | `http://10.0.2.2:3000/api` | La API que verá el emulador de Android (`10.0.2.2` es la máquina anfitriona) |
+| `ios_api_url` | `https://sigpro-api.onrender.com/api` | La API que usará la app en el simulador de iOS. Para la API local: `http://localhost:3000/api` (`localhost` es tu Mac) |
+| `android_api_url` | `https://sigpro-api.onrender.com/api` | La API que usará la app en el emulador de Android. Para la API local: `http://10.0.2.2:3000/api` (`10.0.2.2` es la máquina anfitriona) |
 | `tenant` | `demo` | Tenant por defecto de la pantalla de acceso (`alumno01`…) |
 | `ios_archs` | `arm64 x86_64` | Mac Apple Silicon (`arm64`) y/o Intel (`x86_64`) |
 
-La URL de la API **se incrusta al compilar**: una build con `localhost` no llega a Render. Para usar Render, lanza el workflow con `ios_api_url`/`android_api_url` = `https://<tu-api>.onrender.com/api`.
+La URL de la API **se incrusta al compilar**: las builds llaman a Render salvo que indiques otra (la API local, o la de tu cohorte `https://<tu-api>.onrender.com/api`).
 
 3. Cuando termine (iOS tarda 20–40 min por los *pods*), descarga los artefactos del run: `sigpro-ios-simulator` y `sigpro-android-emulator`. GitHub los entrega dentro de otro zip: descomprímelo una vez.
 
@@ -25,7 +25,7 @@ La URL de la API **se incrusta al compilar**: una build con `localhost` no llega
 
 Si se publicó una Release, no hace falta lanzar nada: en la página **Releases** del repositorio, la última versión trae `sigpro-android-emulator.apk` y `sigpro-ios-simulator.zip` como archivos descargables (sin iniciar sesión, sin el segundo zip de los artefactos y sin la caducidad de 30 días). El texto de cada Release dice con qué URL de API se compiló cada archivo.
 
-> **Las Releases se compilan por defecto contra la API local** (`localhost` en iOS, `10.0.2.2` en Android, puerto 3000). Para que apunten a Render hay que publicarlas con `ios_api_url` y `android_api_url` de Render (ver abajo).
+> **Las Releases se compilan por defecto contra la API de Render** (`https://sigpro-api.onrender.com/api`). La `v1.0.0` ya está compilada así.
 
 ### Publicar una Release
 
@@ -52,7 +52,7 @@ xcrun simctl install booted SIGPRO.app    # o arrastra SIGPRO.app a la ventana d
 xcrun simctl launch booted dev.sigpro.lab
 ```
 
-Con la API local (`docker compose up -d db` y `pnpm --filter api start`) el simulador llega a `http://localhost:3000` tal cual. El `.app` es de **Release** (lleva el JavaScript dentro) y no está firmado: solo sirve para simuladores, no para un iPhone.
+Si compilaste contra la API local (`ios_api_url=http://localhost:3000/api`, con `docker compose up -d db` y `pnpm --filter api start`), el simulador llega a ella tal cual. El `.app` es de **Release** (lleva el JavaScript dentro) y no está firmado: solo sirve para simuladores, no para un iPhone.
 
 ## 3. Android (emulador de Android Studio)
 
@@ -65,7 +65,7 @@ El APK lleva las ABI `x86_64` (PC y Mac Intel) y `arm64-v8a` (Mac Apple Silicon)
 
 ## 4. Si prefieres compilar en tu máquina
 
-- **Mac:** `cd apps/mobile && pnpm exec expo run:ios` (Xcode) o `pnpm exec expo run:android` (Android Studio). Define antes `EXPO_PUBLIC_API_URL`.
+- **Mac:** `cd apps/mobile && pnpm exec expo run:ios` (Xcode) o `pnpm exec expo run:android` (Android Studio). Define antes `EXPO_PUBLIC_API_URL`: sin ella, al desarrollar se usa la API local.
 - **Windows/Linux:** solo Android. iOS exige macOS y Xcode: por eso el workflow usa un runner de macOS.
 - `apps/mobile/ios` y `apps/mobile/android` los genera `expo prebuild`; están en `.gitignore` y no se versionan, igual que las builds (no las subas al repositorio).
 
